@@ -310,6 +310,20 @@ public:
     }
 
     /**
+     * Whether an unexpected or failed exit of the terminal process shows the
+     * "save the scrollback?" dialog (default true). Applications that report
+     * the end of the session themselves turn it off.
+     */
+    void setExitDialogEnabled(bool enabled) {
+        _exitDialogEnabled = enabled;
+    }
+
+    /** Exit code of the terminal process, once it has finished. */
+    int exitCode() const;
+    /** True when the terminal process crashed or was killed. */
+    bool exitCrashed() const;
+
+    /**
      * Sets whether flow control is enabled for this terminal
      * session.
      */
@@ -549,6 +563,7 @@ private:
     bool           _masterMode;
     bool           _autoClose;
     bool           _wantedClose;
+    bool           _exitDialogEnabled = true;
     QTimer    *    _monitorTimer;
     QElapsedTimer  _uptime;
 

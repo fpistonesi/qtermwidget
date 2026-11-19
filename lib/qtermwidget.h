@@ -194,6 +194,15 @@ public:
     /** True while a full-screen program uses the alternate screen. */
     bool isAlternateScreen();
 
+    /**
+     * Exit code and crash flag of the program, valid after finished().
+     * setExitDialogEnabled(false) suppresses the built-in "exited
+     * unexpectedly" dialog, for applications that report it themselves.
+     */
+    int exitCode() const;
+    bool exitCrashed() const;
+    void setExitDialogEnabled(bool enabled);
+
     void setMonitorActivity(bool) override;
     void setMonitorSilence(bool) override;
     void setSilenceTimeout(int seconds) override;

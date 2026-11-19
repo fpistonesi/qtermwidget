@@ -760,6 +760,21 @@ bool QTermWidget::isAlternateScreen()
     return m_impl->m_session->emulation()->isAlternateScreen();
 }
 
+int QTermWidget::exitCode() const
+{
+    return m_impl->m_session->exitCode();
+}
+
+bool QTermWidget::exitCrashed() const
+{
+    return m_impl->m_session->exitCrashed();
+}
+
+void QTermWidget::setExitDialogEnabled(bool enabled)
+{
+    m_impl->m_session->setExitDialogEnabled(enabled);
+}
+
 void QTermWidget::setMonitorActivity(bool enabled)
 {
     m_impl->m_session->setMonitorActivity(enabled);

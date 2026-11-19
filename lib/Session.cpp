@@ -731,7 +731,7 @@ void Session::done(int exitCode, QProcess::ExitStatus exitStatus)
         message = _shellProcess->exitStatus() == QProcess::NormalExit ?
                   tr("Session '%1' exited with code %2.").arg(_nameTitle).arg(exitCode) :
                   tr("Session '%1' crashed.").arg(_nameTitle);
-    if (!message.isEmpty())
+    if (!message.isEmpty() && _exitDialogEnabled)
     {
         message += tr("\nDo you want to save the scrollback buffer?");
         QWidget *widget = nullptr;
@@ -768,6 +768,16 @@ void Session::done(int exitCode, QProcess::ExitStatus exitStatus)
 Emulation * Session::emulation() const
 {
     return _emulation;
+}
+
+int Session::exitCode() const
+{
+    return _shellProcess ? _shellProcess->exitCode() : 0;
+}
+
+bool Session::exitCrashed() const
+{
+    return _shellProcess && _shellProcess->exitStatus() != QProcess::NormalExit;
 }
 
 QString Session::keyBindings() const
