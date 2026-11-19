@@ -185,6 +185,15 @@ public:
      */
     QString selectedText(bool preserveLineBreaks = true) override;
 
+    /**
+     * Text of the screen line the cursor is on, without touching the
+     * selection; @p cursorColumn receives the cursor column.
+     */
+    QString cursorLineText(int *cursorColumn = nullptr);
+
+    /** True while a full-screen program uses the alternate screen. */
+    bool isAlternateScreen();
+
     void setMonitorActivity(bool) override;
     void setMonitorSilence(bool) override;
     void setSilenceTimeout(int seconds) override;

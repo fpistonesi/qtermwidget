@@ -32,7 +32,10 @@
 #include "KeyboardTranslator.h"
 #include "ColorScheme.h"
 #include "SearchBar.h"
+#include "TerminalCharacterDecoder.h"
 #include "qtermwidget.h"
+
+#include <QTextStream>
 
 #ifdef Q_OS_MACOS
 // Qt does not support fontconfig on macOS, so we need to use a "real" font name.
@@ -731,6 +734,30 @@ void QTermWidget::getSelectionEnd(int& row, int& column)
 QString QTermWidget::selectedText(bool preserveLineBreaks)
 {
     return m_impl->m_terminalDisplay->screenWindow()->screen()->selectedText(preserveLineBreaks);
+}
+
+QString QTermWidget::cursorLineText(int *cursorColumn)
+{
+    Screen *screen = m_impl->m_terminalDisplay->screenWindow()->screen();
+    // writeLinesToStream() counts history lines first, then the screen.
+    const int line = screen->getHistLines() + screen->getCursorY();
+    QString text;
+    QTextStream stream(&text);
+    PlainTextDecoder decoder;
+    decoder.begin(&stream);
+    screen->writeLinesToStream(&decoder, line, line);
+    decoder.end();
+    stream.flush();
+    if (cursorColumn)
+        *cursorColumn = screen->getCursorX();
+    while (text.endsWith(QLatin1Char('\n')) || text.endsWith(QLatin1Char('\r')))
+        text.chop(1);
+    return text;
+}
+
+bool QTermWidget::isAlternateScreen()
+{
+    return m_impl->m_session->emulation()->isAlternateScreen();
 }
 
 void QTermWidget::setMonitorActivity(bool enabled)

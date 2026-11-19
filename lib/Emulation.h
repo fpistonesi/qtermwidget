@@ -221,6 +221,9 @@ public:
    */
   bool programUsesMouse() const;
 
+  /** True while a full-screen program (vim, less, top...) uses the alternate screen. */
+  bool isAlternateScreen() const { return _currentScreen == _screen[1]; }
+
   bool programBracketedPasteMode() const;
 
 public slots:
