@@ -20,6 +20,7 @@
 #define _Q_TERM_WIDGET
 
 #include <QTranslator>
+#include <QUrl>
 #include <QWidget>
 #include "Emulation.h"
 #include "Filter.h"
@@ -202,6 +203,13 @@ public:
     int exitCode() const;
     bool exitCrashed() const;
     void setExitDialogEnabled(bool enabled);
+
+    /**
+     * The URL last reported with OSC 7 (ESC ] 7 ; file://host/path BEL), as
+     * received, also when the host is not this machine; empty until then.
+     * currentDirectoryChanged() is emitted on every report.
+     */
+    QUrl reportedWorkingUrl() const;
 
     void setMonitorActivity(bool) override;
     void setMonitorSilence(bool) override;

@@ -775,6 +775,11 @@ void QTermWidget::setExitDialogEnabled(bool enabled)
     m_impl->m_session->setExitDialogEnabled(enabled);
 }
 
+QUrl QTermWidget::reportedWorkingUrl() const
+{
+    return m_impl->m_session->reportedWorkingUrl();
+}
+
 void QTermWidget::setMonitorActivity(bool enabled)
 {
     m_impl->m_session->setMonitorActivity(enabled);

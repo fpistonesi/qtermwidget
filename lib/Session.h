@@ -324,6 +324,15 @@ public:
     bool exitCrashed() const;
 
     /**
+     * The URL last reported by the program with OSC 7, as received.
+     * currentWorkingDirectory() only accepts it for this machine; programs
+     * running on another host (ssh) need the host and path themselves.
+     */
+    QUrl reportedWorkingUrl() const {
+        return _reportedWorkingUrl;
+    }
+
+    /**
      * Sets whether flow control is enabled for this terminal
      * session.
      */
