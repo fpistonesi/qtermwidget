@@ -1604,6 +1604,7 @@ void TerminalDisplay::paintEvent( QPaintEvent* pe )
   }
 
   const QRegion regToDraw = pe->region() & cr;
+  computeHighlightColors();
   for (auto rect = regToDraw.begin(); rect != regToDraw.end(); rect++)
   {
     drawBackground(paint,*rect,palette().window().color(),
@@ -1657,6 +1658,55 @@ void TerminalDisplay::drawInputMethodPreeditString(QPainter& painter , const QRe
 FilterChain* TerminalDisplay::filterChain() const
 {
     return _filterChain;
+}
+
+void TerminalDisplay::setHighlightRules(const QList<QPair<QRegularExpression, QColor>>& rules)
+{
+    for (HighlightFilter* filter : std::as_const(_highlightFilters))
+    {
+        _filterChain->removeFilter(filter);
+        delete filter;
+    }
+    _highlightFilters.clear();
+    for (const auto& rule : rules)
+    {
+        if (!rule.first.isValid() || rule.first.pattern().isEmpty() || !rule.second.isValid())
+            continue;
+        auto* filter = new HighlightFilter(rule.second);
+        filter->setRegExp(rule.first);
+        // After the link filters: a highlighted URL stays clickable.
+        _filterChain->addFilter(filter);
+        _highlightFilters.append(filter);
+    }
+    processFilters();
+    update();
+}
+
+void TerminalDisplay::computeHighlightColors()
+{
+    _highlightColors.clear();
+    if (_highlightFilters.isEmpty() || !_image)
+        return;
+    _highlightColors.assign(_imageSize, 0);
+    for (HighlightFilter* filter : std::as_const(_highlightFilters))
+    {
+        const auto spots = filter->hotSpots();
+        for (Filter::HotSpot* spot : spots)
+        {
+            const QRgb rgb = static_cast<HighlightFilter::HotSpot*>(spot)->color().rgb();
+            for (int line = qMax(0, spot->startLine()); line <= spot->endLine() && line < _lines; line++)
+            {
+                const int from = line == spot->startLine() ? spot->startColumn() : 0;
+                const int to = line == spot->endLine() ? spot->endColumn() : _columns;
+                for (int column = qMax(0, from); column < qMin(to, _columns); column++)
+                {
+                    const int pos = loc(column, line);
+                    if (pos >= 0 && pos < _imageSize)
+                        _highlightColors[pos] = rgb;
+                }
+            }
+        }
+    }
 }
 
 void TerminalDisplay::paintFilters(QPainter& painter)
@@ -1826,6 +1876,14 @@ void TerminalDisplay::drawContents(QPainter &paint, const QRect &rect)
   const int numberOfColumns = _usedColumns;
   std::wstring unistr;
   unistr.reserve(numberOfColumns);
+  // Keyword highlighting (setHighlightRules()): the colour of the matching
+  // cells replaces their foreground, so runs also break at its edges.
+  const auto foregroundAt = [this](int pos) -> CharacterColor {
+      if (pos >= 0 && pos < static_cast<int>(_highlightColors.size()) && _highlightColors[pos]
+          && !(_image[pos].rendition & RE_REVERSE))
+          return CharacterColor(COLOR_SPACE_RGB, static_cast<int>(_highlightColors[pos] & 0xFFFFFF));
+      return _image[pos].foregroundColor;
+  };
   for (int y = luy; y <= rly; y++)
   {
     quint32 c = _image[loc(lux,y)].character;
@@ -1877,7 +1935,7 @@ void TerminalDisplay::drawContents(QPainter &paint, const QRect &rect)
       bool bigWidth = _fixedFont && !doubleWidth && charWidth > _fontWidth;
       bool tooWide = bigWidth && charWidth >= 2 * _fontWidth;
       bool smallWidth = _fixedFont && c && charWidth < _fontWidth;
-      CharacterColor currentForeground = _image[loc(x,y)].foregroundColor;
+      CharacterColor currentForeground = foregroundAt(loc(x,y));
       CharacterColor currentBackground = _image[loc(x,y)].backgroundColor;
       quint8 currentRendition = _image[loc(x,y)].rendition;
 
@@ -1885,7 +1943,7 @@ void TerminalDisplay::drawContents(QPainter &paint, const QRect &rect)
       bool nxtDoubleWidth = false;
       int nxtCharWidth = 0;
       while (x+len <= rlx &&
-             _image[loc(x+len,y)].foregroundColor == currentForeground &&
+             foregroundAt(loc(x+len,y)) == currentForeground &&
              _image[loc(x+len,y)].backgroundColor == currentBackground &&
              _image[loc(x+len,y)].rendition == currentRendition &&
              (nxtDoubleWidth = (_image[qMin(loc(x+len,y)+1,_imageSize)].character == 0)) == doubleWidth &&
@@ -1954,10 +2012,12 @@ void TerminalDisplay::drawContents(QPainter &paint, const QRect &rect)
          QRect textArea = calculateTextArea(tLx, tLy, x, y, len, textScale);
 
          //paint text fragment
+         Character style = _image[loc(x,y)];
+         style.foregroundColor = currentForeground;
          drawTextFragment(paint,
                           textArea,
                           unistr,
-                          &_image[loc(x,y)],
+                          &style,
                           tooWide);
 
          _fixedFont = save__fixedFont;

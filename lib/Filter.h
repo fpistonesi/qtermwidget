@@ -21,6 +21,7 @@
 
 // Qt
 #include <QAction>
+#include <QColor>
 #include <QList>
 #include <QObject>
 #include <QStringList>
@@ -249,6 +250,35 @@ protected:
 
 private:
     QRegularExpression _searchText;
+};
+
+/**
+ * Keyword highlighting: the text matching the regular expression is drawn in
+ * color() (see TerminalDisplay::setHighlightRules()). Its hotspots are not
+ * links: no underline, no click, no context menu action.
+ */
+class QTERMWIDGET_EXPORT HighlightFilter : public RegExpFilter
+{
+    Q_OBJECT
+public:
+    class HotSpot : public RegExpFilter::HotSpot
+    {
+    public:
+        HotSpot(int startLine, int startColumn, int endLine, int endColumn, const QColor& color);
+        QColor color() const { return _color; }
+    private:
+        QColor _color;
+    };
+
+    explicit HighlightFilter(const QColor& color);
+    QColor color() const { return _color; }
+
+protected:
+    void newHotSpot(int startLine, int startColumn, int endLine, int endColumn,
+                    const QStringList& captureList) override;
+
+private:
+    QColor _color;
 };
 
 class FilterObject;

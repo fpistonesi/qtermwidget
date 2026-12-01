@@ -780,6 +780,11 @@ QUrl QTermWidget::reportedWorkingUrl() const
     return m_impl->m_session->reportedWorkingUrl();
 }
 
+void QTermWidget::setHighlightRules(const QList<QPair<QRegularExpression, QColor>>& rules)
+{
+    m_impl->m_terminalDisplay->setHighlightRules(rules);
+}
+
 void QTermWidget::setMonitorActivity(bool enabled)
 {
     m_impl->m_session->setMonitorActivity(enabled);

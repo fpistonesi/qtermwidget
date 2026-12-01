@@ -19,6 +19,9 @@
 #ifndef _Q_TERM_WIDGET
 #define _Q_TERM_WIDGET
 
+#include <QColor>
+#include <QPair>
+#include <QRegularExpression>
 #include <QTranslator>
 #include <QUrl>
 #include <QWidget>
@@ -210,6 +213,14 @@ public:
      * currentDirectoryChanged() is emitted on every report.
      */
     QUrl reportedWorkingUrl() const;
+
+    /**
+     * Keyword highlighting: the text matching each regular expression is
+     * drawn in its colour, on screen and in the scrollback. Replaces the
+     * previous rules; an empty list turns highlighting off. Copying and
+     * searching are not affected.
+     */
+    void setHighlightRules(const QList<QPair<QRegularExpression, QColor>>& rules);
 
     void setMonitorActivity(bool) override;
     void setMonitorSilence(bool) override;

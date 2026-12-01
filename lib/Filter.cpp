@@ -457,6 +457,28 @@ void RegExpFilter::newHotSpot(int startLine, int startColumn, int endLine, int e
     addHotSpot(spot);
 }
 
+HighlightFilter::HotSpot::HotSpot(int startLine, int startColumn, int endLine, int endColumn,
+                                  const QColor& color)
+    : RegExpFilter::HotSpot(startLine, startColumn, endLine, endColumn)
+    , _color(color)
+{
+    // Not a Marker (that draws a red box) nor a Link: only coloured text.
+    setType(NotSpecified);
+}
+
+HighlightFilter::HighlightFilter(const QColor& color)
+    : _color(color)
+{
+}
+
+void HighlightFilter::newHotSpot(int startLine, int startColumn, int endLine, int endColumn,
+                                 const QStringList& captureList)
+{
+    auto* spot = new HighlightFilter::HotSpot(startLine, startColumn, endLine, endColumn, _color);
+    spot->setCapturedTexts(captureList);
+    addHotSpot(spot);
+}
+
 void UrlFilter::process()
 {
     RegExpFilter::process();

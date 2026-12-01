@@ -23,9 +23,12 @@
 
 // Qt
 #include <QColor>
+#include <QPair>
 #include <QPointer>
 #include <QScrollBar>
 #include <QString>
+
+#include <vector>
 
 // Konsole
 #include "Filter.h"
@@ -154,6 +157,13 @@ public:
      *      viewWidget->filterChain()->addFilter( filterObject );
      */
     FilterChain* filterChain() const;
+
+    /**
+     * Keyword highlighting: text matching each regular expression is drawn
+     * in its colour (characters in reverse video keep theirs). Replaces the
+     * previous rules; an empty list turns highlighting off.
+     */
+    void setHighlightRules(const QList<QPair<QRegularExpression, QColor>>& rules);
 
     /**
      * Updates the filters in the display's filter chain.  This will cause
@@ -873,6 +883,11 @@ private:
     // list of filters currently applied to the display.  used for links and
     // search highlight
     TerminalImageFilterChain* _filterChain;
+    QList<HighlightFilter*> _highlightFilters;
+    // Per cell of _image: 0 or the highlight colour (0xffRRGGBB), rebuilt
+    // from the highlight hotspots at every paint.
+    std::vector<QRgb> _highlightColors;
+    void computeHighlightColors();
     QRegion _mouseOverHotspotArea;
 
     QTermWidget::KeyboardCursorShape _cursorShape;
