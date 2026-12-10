@@ -27,8 +27,7 @@ QString get_kb_layout_dir()
         return rval;
     }
 
-#if defined(Q_OS_MAC) || defined(Q_OS_WIN)
-    // subdir in the app location (app bundle / Windows deployment)
+    // subdir in the app location (app bundle / Windows deployment / Linux portable package)
     d.setPath(QCoreApplication::applicationDirPath() + QLatin1String("/kb-layouts/"));
     //qDebug() << d.path();
     if (d.exists())
@@ -37,7 +36,6 @@ QString get_kb_layout_dir()
     d.setPath(QCoreApplication::applicationDirPath() + QLatin1String("/../Resources/kb-layouts/"));
     if (d.exists())
         return QCoreApplication::applicationDirPath() + QLatin1String("/../Resources/kb-layouts/");
-#endif
     //qDebug() << "Cannot find KB_LAYOUT_DIR. Default:" << k;
     return QString();
 }
@@ -70,8 +68,7 @@ const QStringList get_color_schemes_dirs()
     if (d.exists())
         rval << k.append(QLatin1Char('/'));
 
-#if defined(Q_OS_MAC) || defined(Q_OS_WIN)
-    // subdir in the app location (app bundle / Windows deployment)
+    // subdir in the app location (app bundle / Windows deployment / Linux portable package)
     d.setPath(QCoreApplication::applicationDirPath() + QLatin1String("/color-schemes/"));
     //qDebug() << d.path();
     if (d.exists())
@@ -87,7 +84,6 @@ const QStringList get_color_schemes_dirs()
             rval.clear();
         rval << (QCoreApplication::applicationDirPath() + QLatin1String("/../Resources/color-schemes/"));
     }
-#endif
 
     for (const QString& custom_dir : std::as_const(custom_color_schemes_dirs))
     {
